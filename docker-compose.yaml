@@ -1,0 +1,35 @@
+services:
+  backend:
+    build: .
+    env_file:
+      - .env
+    ports:
+      - 5000:5000
+    command: ["node", "dist/index.js"]
+    restart: unless-stopped
+    init: true
+    depends_on:
+      - app-db
+      - app-redis
+
+  app-db:
+    build: mongo:latest
+    ports:
+      - 27017:27017
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password
+    volumes:
+      - mongo-data:/data/db
+
+  app-redis:
+    build: redis:latest
+    ports:
+      - 6378:6378
+    volumes:
+      - redis-data:/data
+
+volumes:
+  mongo-data:
+  redis-data:
