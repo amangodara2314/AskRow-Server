@@ -1,7 +1,7 @@
-import redis from "../../config/redis.config";
-import REDIS_KEYS from "../../constants/redis-keys";
-import { AppError } from "../../errors/app.error";
-import { generateOtp, hashOtp } from "../../utils/otp";
+import redis from "../../config/redis.config.js";
+import REDIS_KEYS from "../../constants/redis-keys.js";
+import { AppError } from "../../errors/app.error.js";
+import { generateOtp, hashOtp } from "../../utils/otp.js";
 
 function positiveIntegerEnv(name: string, fallback: number): number {
   const value = Number(process.env[name] ?? fallback);

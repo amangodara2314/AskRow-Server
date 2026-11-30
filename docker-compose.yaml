@@ -1,19 +1,42 @@
 services:
   backend:
-    build: .
+    image: backend:local
     env_file:
       - .env
     ports:
       - 5000:5000
-    command: ["node", "dist/index.js"]
+    command: ["node", "dist/server.js"]
     restart: unless-stopped
     init: true
     depends_on:
       - app-db
       - app-redis
+    develop:
+      watch:
+        - action: sync
+          path: ./src
+          target: /app/src
+
+        - action: rebuild
+          path: ./package.json
+
+        - action: rebuild
+          path: ./package-lock.json
+
+        - action: rebuild
+          path: ./tsconfig.json
+  app-workers:
+    build: .
+    image: backend:local
+    env_file:
+      - .env
+    command: ["node", "dist/workers/index.js"]
+    restart: unless-stopped
+    depends_on:
+      - app-redis
 
   app-db:
-    build: mongo:latest
+    image: mongo:latest
     ports:
       - 27017:27017
     restart: unless-stopped
@@ -24,9 +47,9 @@ services:
       - mongo-data:/data/db
 
   app-redis:
-    build: redis:latest
+    image: redis:latest
     ports:
-      - 6378:6378
+      - 6378:6379
     volumes:
       - redis-data:/data
 

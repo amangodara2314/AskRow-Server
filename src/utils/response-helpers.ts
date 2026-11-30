@@ -1,5 +1,11 @@
 import { Response } from "express";
 
+export type SuccessResponse<T> = {
+  message: string;
+  success: boolean;
+  data: T;
+};
+
 function successResponse(
   res: Response,
   statusCode: number,

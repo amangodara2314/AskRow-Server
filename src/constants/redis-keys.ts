@@ -1,4 +1,4 @@
-import { getRedisKey } from "../utils/create-redis-key";
+import { getRedisKey } from "../utils/create-redis-key.js";
 
 const REDIS_KEYS = {
   otpKey: (email: string) => getRedisKey("otp", email),

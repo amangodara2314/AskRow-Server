@@ -1,5 +1,5 @@
 import express from "express";
-import authRouter from "./modules/auth/auth.router";
+import authRouter from "./modules/auth/auth.router.js";
 
 const router = express.Router();
 

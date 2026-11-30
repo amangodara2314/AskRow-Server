@@ -1,4 +1,4 @@
-import { templates } from "../constants/email-templates";
+import { templates } from "../constants/email-templates.js";
 
 type TemplateName = keyof typeof templates;
 

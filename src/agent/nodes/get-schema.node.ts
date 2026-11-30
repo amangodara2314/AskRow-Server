@@ -1,4 +1,4 @@
-import pool from "../../config/db.config.js";
+import pool from "../../config/pg.config.js";
 import { TableColumns } from "../../types/index.js";
 import { GraphState, GraphStateUpdate } from "../state.js";
 

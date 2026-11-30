@@ -1,4 +1,4 @@
-import User, { UserDocument } from "../../models/user.model";
+import User, { UserDocument } from "../../models/user.model.js";
 
 async function createUser(data: UserDocument) {
   return await User.create(data);

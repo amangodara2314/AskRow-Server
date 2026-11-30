@@ -1,5 +1,5 @@
 import "dotenv/config";
-import mongoose, { mongo } from "mongoose";
+import mongoose from "mongoose";
 
 const MONGO_URI = process.env.MONGO_URI;
 

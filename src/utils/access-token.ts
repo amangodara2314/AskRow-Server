@@ -1,6 +1,6 @@
 import jwt from "jsonwebtoken";
-import authConfig from "../config/auth.config";
-import { DocId } from "../types";
+import authConfig from "../config/auth.config.js";
+import type { DocId } from "../types/index.js";
 
 const secret = process.env.ACCESS_TOKEN_SECRET || "";
 const expiresIn = authConfig.ACCESS_TOKEN_EXPIRY;

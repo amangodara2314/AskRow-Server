@@ -1,4 +1,4 @@
-import redis from "./redis.config";
+import redis from "./redis.config.js";
 
 const queueConfig = {
   connection: redis,

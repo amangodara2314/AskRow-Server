@@ -4,4 +4,21 @@ export type RegisterUserRequest = {
   password: string;
 };
 
-export type RegisterUserResponse = {};
+export type RegisterUserResponse = {
+  isVerified: boolean;
+  message: string;
+};
+
+export type LoginUserRequest = {
+  email: string;
+  password: string;
+};
+
+export type LoginUserResponse =
+  | RegisterUserResponse
+  | {
+      accessToken: string;
+      refreshToken: string;
+      sessionId: string;
+      message: string;
+    };

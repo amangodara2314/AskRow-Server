@@ -1,10 +1,10 @@
-import mongoose, { ClientSession } from "mongoose";
-import Session, { SessionDocument } from "../../models/session.model";
+import { ClientSession } from "mongoose";
+import Session, { SessionDocument } from "../../models/session.model.js";
 import {
   RefreshToken,
   RefreshTokenDocument,
-} from "../../models/refresh-token.model";
-import { DocId } from "../../types";
+} from "../../models/refresh-token.model.js";
+import type { DocId } from "../../types/index.js";
 
 async function createSession(
   data: SessionDocument,

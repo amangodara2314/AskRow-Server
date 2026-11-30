@@ -2,8 +2,8 @@ import express from "express";
 import cors from "cors";
 import "dotenv/config";
 import morgan from "morgan";
-import router from "./routes";
-import errorMiddleware from "./middlewares/error.middleware";
+import router from "./routes.js";
+import errorMiddleware from "./middlewares/error.middleware.js";
 
 const app = express();
 

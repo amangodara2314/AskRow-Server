@@ -1,6 +1,6 @@
 import { Queue } from "bullmq";
-import queueConfig from "../config/queue.config";
-import getEmailTemplate from "../utils/get-templates";
+import queueConfig from "../config/queue.config.js";
+import getEmailTemplate from "../utils/get-templates.js";
 
 export type EmailJobName = "email-verification" | "welcome-email";
 

@@ -1,9 +1,11 @@
-import app from "./app";
-import { connectDb, disconnectDb } from "./config/db.config";
-import { verifyEmailTransporter } from "./config/transporter.config";
-import { getErrorMessage } from "./utils/helper";
+import app from "./app.js";
+import { connectDb, disconnectDb } from "./config/db.config.js";
+import { verifyEmailTransporter } from "./config/transporter.config.js";
+import { getErrorMessage } from "./utils/helper.js";
 
 const PORT = process.env.PORT;
+
+console.log("Hot reload setup complete!!");
 
 if (!PORT) {
   throw new Error("PORT must be present in .env file to start the server");

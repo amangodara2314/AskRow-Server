@@ -1,16 +1,16 @@
 import mongoose, { ClientSession, Types } from "mongoose";
-import { signAccessToken } from "../../utils/access-token";
+import { signAccessToken } from "../../utils/access-token.js";
 import {
   generateRefreshToken,
   hashRefreshToken,
-} from "../../utils/refresh-token";
-import sessionRepository from "./session.repository";
-import authConfig from "../../config/auth.config";
+} from "../../utils/refresh-token.js";
+import sessionRepository from "./session.repository.js";
+import authConfig from "../../config/auth.config.js";
 
 type CreateSessionParameters = {
   userId: Types.ObjectId;
-  userAgent: string;
-  ipHash: string;
+  userAgent?: string;
+  ipHash?: string;
 };
 
 type RotationResult =

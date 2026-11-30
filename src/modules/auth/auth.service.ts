@@ -1,13 +1,12 @@
-import redis from "../../config/redis.config";
-import REDIS_KEYS from "../../constants/redis-keys";
-import { AppError } from "../../errors/app.error";
-import { ConflictError } from "../../errors/conflict.error";
-import { UserDocument } from "../../models/user.model";
-import { enqueueEmailJob } from "../../queues/email.queue";
-import { generateOtp, hashOtp } from "../../utils/otp";
-import { hashPassword } from "../../utils/password";
-import authRepository from "./auth.repository";
-import otpService from "./otp.service";
+import { AppError } from "../../errors/app.error.js";
+import { ConflictError } from "../../errors/conflict.error.js";
+import { NotFoundError } from "../../errors/not-found.error.js";
+import { UserDocument } from "../../models/user.model.js";
+import { enqueueEmailJob } from "../../queues/email.queue.js";
+import { hashPassword } from "../../utils/password.js";
+import authRepository from "./auth.repository.js";
+import otpService from "./otp.service.js";
+import { createSession } from "./session.service.js";
 
 async function register(data: UserDocument) {
   const { email, name, password } = data;
@@ -26,6 +25,7 @@ async function register(data: UserDocument) {
     });
 
     return {
+      isVerified: false,
       message:
         "Verification otp has been sent to your mail. Please check your inbox",
     };
@@ -49,11 +49,59 @@ async function register(data: UserDocument) {
   });
 
   return {
+    isVerified: true,
     message:
       "Account successfully created. Please verify your account using the otp sent to your email.",
   };
 }
 
+async function login({
+  ipHash,
+  userAgent,
+  data,
+}: {
+  ipHash?: string;
+  userAgent?: string;
+  data: Omit<UserDocument, "name">;
+}) {
+  const { email, password } = data;
+  const user = await authRepository.findUserByEmail(email);
+
+  if (!user) {
+    throw new NotFoundError("Invalid email or password");
+  }
+
+  if (user && !user.isVerified) {
+    const { otp } = await otpService.issueOtp(user.email);
+    await enqueueEmailJob({
+      jobType: "email-verification",
+      to: user.email,
+      name: user.name,
+      otp,
+    });
+
+    return {
+      isVerified: false,
+      message:
+        "Verification otp has been sent to your mail. Please check your inbox",
+    };
+  }
+
+  const hashedPassword = hashPassword(password);
+
+  if (user.password !== hashedPassword) {
+    throw new AppError("Invalid email or password", 401);
+  }
+  const result = await createSession({
+    userId: user._id,
+    ipHash,
+    userAgent,
+  });
+
+  return { ...result, message: "Login successful" };
+}
+
 export default {
   register,
+  login,
 };

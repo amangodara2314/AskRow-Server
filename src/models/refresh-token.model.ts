@@ -1,5 +1,5 @@
 import mongoose, { InferSchemaType } from "mongoose";
-import { DocId } from "../types";
+import type { DocId } from "../types/index.js";
 
 const refreshTokenSchema = new mongoose.Schema({
   sessionId: {

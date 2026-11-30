@@ -1,5 +1,5 @@
-import { transporter } from "../config/transporter.config";
-import { EmailJobData } from "../queues/email.queue";
+import { transporter } from "../config/transporter.config.js";
+import type { EmailJobData } from "../queues/email.queue.js";
 
 export async function sendEmail(data: EmailJobData) {
   const mail = await transporter.sendMail({

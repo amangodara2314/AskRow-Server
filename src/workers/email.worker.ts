@@ -1,7 +1,7 @@
 import { Worker } from "bullmq";
-import redis from "../config/redis.config";
-import { sendEmailJob } from "../jobs/send-email.job";
-import type { EmailJobData, EmailJobName } from "../queues/email.queue";
+import redis from "../config/redis.config.js";
+import { sendEmailJob } from "../jobs/send-email.job.js";
+import type { EmailJobData, EmailJobName } from "../queues/email.queue.js";
 
 const emailWorker = new Worker<EmailJobData, void, EmailJobName>(
   "email-queue",
