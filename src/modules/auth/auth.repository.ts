@@ -1,11 +1,8 @@
 import User, { UserDocument } from "../../models/user.model.js";
+import type { DocId } from "../../types/db.types.js";
 
 async function createUser(data: UserDocument) {
   return await User.create(data);
-}
-
-async function updateUserById(id: string, data: Partial<UserDocument>) {
-  return await User.findByIdAndUpdate(id, data);
 }
 
 async function findUserById(id: string) {
@@ -16,4 +13,13 @@ async function findUserByEmail(email: string) {
   return await User.findOne({ email });
 }
 
-export default { updateUserById, findUserByEmail, findUserById, createUser };
+async function updateUserById(id: DocId, data: Partial<UserDocument>) {
+  return await User.findByIdAndUpdate(id, data);
+}
+
+export default {
+  updateUserById,
+  findUserByEmail,
+  findUserById,
+  createUser,
+};

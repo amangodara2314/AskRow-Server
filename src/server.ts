@@ -5,8 +5,6 @@ import { getErrorMessage } from "./utils/helper.js";
 
 const PORT = process.env.PORT;
 
-console.log("Hot reload setup complete!!");
-
 if (!PORT) {
   throw new Error("PORT must be present in .env file to start the server");
 }

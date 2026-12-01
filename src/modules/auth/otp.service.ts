@@ -16,6 +16,41 @@ function positiveIntegerEnv(name: string, fallback: number): number {
 const OTP_MAX_SENDS_PER_HOUR = positiveIntegerEnv("OTP_MAX_SENDS_PER_HOUR", 5);
 const OTP_RETRY_COOLDOWN_SECONDS = positiveIntegerEnv("OTP_RETRY_COOLDOWN", 60);
 const OTP_TTL_SECONDS = positiveIntegerEnv("OTP_TTL_MINUTES", 60) * 60;
+const OTP_MAX_VERIFY_ATTEMPTS = positiveIntegerEnv(
+  "OTP_MAX_VERIFY_ATTEMPTS",
+  5,
+);
+
+const VERIFY_OTP_LUA_SCRIPT = `
+  local values = redis.call("HMGET", KEYS[1], "otpHash", "attempts")
+  local storedHash = values[1]
+
+  if not storedHash then
+    return -1
+  end
+
+  local attempts = tonumber(values[2]) or 0
+  local maxAttempts = tonumber(ARGV[2])
+
+  if attempts >= maxAttempts then
+    redis.call("DEL", KEYS[1])
+    return -2
+  end
+
+  if storedHash == ARGV[1] then
+    redis.call("DEL", KEYS[1])
+    return 1
+  end
+
+  attempts = redis.call("HINCRBY",KEYS[1],"attempts",1)
+
+  if attempts >= maxAttempts then
+    redis.call("DEL", KEYS[1])
+    return -2
+  end
+
+  return 0
+`;
 
 async function issueOtp(email: string) {
   const otpCooldownKey = REDIS_KEYS.otpCooldown(email);
@@ -67,6 +102,40 @@ async function issueOtp(email: string) {
   return { otp, otpHash };
 }
 
+async function verifyOtp(email: string, otp: string) {
+  const otpHash = hashOtp(email, otp);
+  const otpKey = REDIS_KEYS.otpKey(email);
+
+  const result = await redis.eval(
+    VERIFY_OTP_LUA_SCRIPT,
+    1,
+    otpKey,
+    otpHash,
+    OTP_MAX_VERIFY_ATTEMPTS,
+  );
+
+  if (typeof result !== "number") {
+    throw new Error("Unexpected Redis response");
+  }
+
+  if (result === 1) {
+    return { verified: true, message: "Otp verified successfully" };
+  }
+
+  let message = "";
+
+  if (result === -2) {
+    message = "Max attempts reached.";
+  } else if (result === 0) {
+    message = "Incorrect otp. Please try again";
+  } else {
+    message = "Otp not found";
+  }
+
+  return { message, verified: false, result };
+}
+
 export default {
   issueOtp,
+  verifyOtp,
 };

@@ -1,0 +1,21 @@
+services:
+  backend:
+    build:
+      context: .
+      target: production
+    image: backend:prod
+    env_file:
+      - .env.production
+    command: ["node", "dist/server.js"]
+    ports:
+      - "5000:5000"
+    restart: unless-stopped
+    init: true
+
+  app-workers:
+    image: backend:prod
+    command: ["node", "dist/workers/index.js"]
+    env_file:
+      - .env.production
+    restart: unless-stopped
+    init: true

@@ -14,6 +14,10 @@ app.use(cors());
 
 app.use("/api", router);
 
+app.use((req, res) => {
+  res.status(404).json({ message: "Route not found", success: false });
+});
+
 app.use(errorMiddleware);
 
 export default app;

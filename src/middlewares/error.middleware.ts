@@ -13,6 +13,7 @@ export default function errorMiddleware(
       .json({ message: err.message, success: false, details: err.details });
   }
 
+  console.error(err);
   return res
     .status(500)
     .json({ message: "Internal Server Error", success: false });

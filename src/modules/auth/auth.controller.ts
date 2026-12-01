@@ -16,8 +16,8 @@ const registerUser = async (
   res: Response<SuccessResponse<RegisterUserResponse>>,
 ) => {
   const data = req.body;
-  const result = await authService.register(data);
-  return successResponse(res, 201, null, result.message);
+  const { isVerified, message } = await authService.register(data);
+  return successResponse(res, 201, { isVerified }, message);
 };
 
 const loginUser = async (
@@ -27,11 +27,25 @@ const loginUser = async (
   const ipHash = req.ip;
   const userAgent = req.get("User-Agent");
   const { email, password } = req.body;
-  const result = await authService.login({
+  const { message, ...result } = await authService.login({
     ipHash,
     userAgent,
     data: { email, password },
   });
-  return successResponse(res, 200, result, result.message);
+  return successResponse(res, 200, result, message);
 };
-export default { registerUser, loginUser };
+
+const verifyOtp = async (req: Request, res: Response) => {
+  const ipHash = req.ip;
+  const userAgent = req.get("User-Agent");
+  const { email, otp } = req.body;
+  const result = await authService.verifyOtp({
+    ipHash,
+    userAgent,
+    email,
+    otp,
+  });
+  return successResponse(res, 200, result, "Otp verified successfully");
+};
+
+export default { registerUser, loginUser, verifyOtp };

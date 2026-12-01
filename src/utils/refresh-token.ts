@@ -10,6 +10,6 @@ export function generateRefreshToken() {
 }
 
 export function hashRefreshToken(token: string) {
-  const tokenHash = createHash("sha264").update(token).digest("hex");
+  const tokenHash = createHash("sha256").update(token).digest("hex");
   return tokenHash;
 }

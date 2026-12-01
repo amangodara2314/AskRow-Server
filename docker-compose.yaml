@@ -1,11 +1,14 @@
 services:
   backend:
+    build:
+      context: .
+      target: development
     image: backend:local
     env_file:
       - .env
     ports:
       - 5000:5000
-    command: ["node", "dist/server.js"]
+    command: ["npm", "run", "dev"]
     restart: unless-stopped
     init: true
     depends_on:
@@ -30,19 +33,17 @@ services:
     image: backend:local
     env_file:
       - .env
-    command: ["node", "dist/workers/index.js"]
+    command: ["npm", "run", "worker:dev"]
     restart: unless-stopped
     depends_on:
       - app-redis
 
   app-db:
     image: mongo:latest
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
     ports:
       - 27017:27017
     restart: unless-stopped
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: admin
-      MONGO_INITDB_ROOT_PASSWORD: password
     volumes:
       - mongo-data:/data/db
 

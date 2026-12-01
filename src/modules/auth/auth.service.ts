@@ -49,7 +49,7 @@ async function register(data: UserDocument) {
   });
 
   return {
-    isVerified: true,
+    isVerified: false,
     message:
       "Account successfully created. Please verify your account using the otp sent to your email.",
   };
@@ -101,7 +101,41 @@ async function login({
   return { ...result, message: "Login successful" };
 }
 
+async function verifyOtp({
+  email,
+  otp,
+  ipHash,
+  userAgent,
+}: {
+  ipHash?: string;
+  userAgent?: string;
+  email: string;
+  otp: string;
+}) {
+  const user = await authRepository.findUserByEmail(email);
+
+  if (!user) {
+    throw new NotFoundError("Invalid Email");
+  }
+
+  if (user.isVerified) {
+    throw new ConflictError("Email already verified. Try logging in");
+  }
+
+  const { verified, message, result } = await otpService.verifyOtp(email, otp);
+
+  if (!verified) {
+    const statusCode = result === -2 ? 429 : result === 0 ? 401 : 404;
+    throw new AppError(message, statusCode);
+  }
+
+  await authRepository.updateUserById(user._id, { isVerified: true });
+
+  return await createSession({ userId: user._id, ipHash, userAgent });
+}
+
 export default {
   register,
   login,
+  verifyOtp,
 };
