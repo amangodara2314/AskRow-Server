@@ -2,7 +2,6 @@ import { Request, Response } from "express";
 import type {
   LoginUserRequest,
   LoginUserResponse,
-  RegisterUserRequest,
   RegisterUserResponse,
 } from "../../types/index.js";
 import authService from "./auth.service.js";
@@ -12,9 +11,14 @@ import {
 } from "../../utils/response-helpers.js";
 import { setCookie } from "../../utils/cookies.js";
 import authConfig from "../../config/auth.config.js";
+import type { RegisterUserRequestBody } from "./auth.validation.js";
 
 const registerUser = async (
-  req: Request<{}, SuccessResponse<RegisterUserResponse>, RegisterUserRequest>,
+  req: Request<
+    {},
+    SuccessResponse<RegisterUserResponse>,
+    RegisterUserRequestBody
+  >,
   res: Response<SuccessResponse<RegisterUserResponse>>,
 ) => {
   const data = req.body;
