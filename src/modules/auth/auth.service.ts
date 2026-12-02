@@ -65,6 +65,7 @@ async function login({
   data: Omit<UserDocument, "name">;
 }) {
   const { email, password } = data;
+
   const user = await authRepository.findUserByEmail(email);
 
   if (!user) {
@@ -122,11 +123,10 @@ async function verifyOtp({
     throw new ConflictError("Email already verified. Try logging in");
   }
 
-  const { verified, message, result } = await otpService.verifyOtp(email, otp);
+  const { verified } = await otpService.verifyOtp(email, otp);
 
   if (!verified) {
-    const statusCode = result === -2 ? 429 : result === 0 ? 401 : 404;
-    throw new AppError(message, statusCode);
+    throw new ConflictError("Incorrect otp. Please try again");
   }
 
   await authRepository.updateUserById(user._id, { isVerified: true });

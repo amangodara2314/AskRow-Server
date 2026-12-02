@@ -1,6 +1,9 @@
 import redis from "../../config/redis.config.js";
 import REDIS_KEYS from "../../constants/redis-keys.js";
 import { AppError } from "../../errors/app.error.js";
+import { ConflictError } from "../../errors/conflict.error.js";
+import { NotFoundError } from "../../errors/not-found.error.js";
+import { RateLimitError } from "../../errors/rate-limit.error.js";
 import { generateOtp, hashOtp } from "../../utils/otp.js";
 
 function positiveIntegerEnv(name: string, fallback: number): number {
@@ -122,17 +125,17 @@ async function verifyOtp(email: string, otp: string) {
     return { verified: true, message: "Otp verified successfully" };
   }
 
-  let message = "";
-
   if (result === -2) {
-    message = "Max attempts reached.";
+    throw new RateLimitError(
+      "Too many incorrect attempts. Please request a new otp",
+    );
   } else if (result === 0) {
-    message = "Incorrect otp. Please try again";
+    throw new ConflictError("Incorrect otp. Please try again");
   } else {
-    message = "Otp not found";
+    throw new NotFoundError(
+      "Otp not found or expired. Please request a new otp",
+    );
   }
-
-  return { message, verified: false, result };
 }
 
 export default {
