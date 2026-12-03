@@ -23,6 +23,15 @@ export const registerUserRequest = z.object({
   body: registerUserSchema,
 });
 
-// export type RegisterUserRequest = z.infer<typeof registerUserRequest>;
-
 export type RegisterUserRequestBody = z.infer<typeof registerUserSchema>;
+
+export const loginUserSchema = registerUserSchema.pick({
+  email: true,
+  password: true,
+});
+
+export const loginUserRequest = z.object({
+  body: loginUserSchema,
+});
+
+export type LoginUserRequestBody = z.infer<typeof loginUserSchema>;

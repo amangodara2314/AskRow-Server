@@ -6,6 +6,7 @@ import {
 } from "../../utils/refresh-token.js";
 import sessionRepository from "./session.repository.js";
 import authConfig from "../../config/auth.config.js";
+import { ValidationError } from "../../errors/validation.error.js";
 
 type CreateSessionParameters = {
   userId: Types.ObjectId;
@@ -214,11 +215,12 @@ export async function rotateRefreshToken(token: string) {
   );
 
   if (result.kind !== "rotated") {
-    throw new Error(
+    const message =
       result.kind === "reused"
-        ? "REFRESH_TOKEN_REUSE"
-        : "INVALID_OR_EXPIRED_SESSION",
-    );
+        ? "Refresh token reused"
+        : "Invalid or expired refresh token";
+
+    throw new ValidationError(message);
   }
 
   return result;

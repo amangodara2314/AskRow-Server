@@ -3,11 +3,6 @@ export type RegisterUserResponse = {
   message: string;
 };
 
-export type LoginUserRequest = {
-  email: string;
-  password: string;
-};
-
 export type LoginUserResponse =
   | RegisterUserResponse
   | {

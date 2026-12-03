@@ -1,13 +1,14 @@
 import express from "express";
 import cors from "cors";
-import "dotenv/config";
 import morgan from "morgan";
 import router from "./routes.js";
 import errorMiddleware from "./middlewares/error.middleware.js";
-
+import cookieParser from "cookie-parser";
+import "dotenv/config";
 const app = express();
 
 app.use(express.json());
+app.use(cookieParser());
 app.use(morgan("dev"));
 
 app.use(cors());

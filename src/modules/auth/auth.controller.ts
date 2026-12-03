@@ -1,6 +1,5 @@
 import { Request, Response } from "express";
 import type {
-  LoginUserRequest,
   LoginUserResponse,
   RegisterUserResponse,
 } from "../../types/index.js";
@@ -11,7 +10,20 @@ import {
 } from "../../utils/response-helpers.js";
 import { setCookie } from "../../utils/cookies.js";
 import authConfig from "../../config/auth.config.js";
-import type { RegisterUserRequestBody } from "./auth.validation.js";
+import type {
+  LoginUserRequestBody,
+  RegisterUserRequestBody,
+} from "./auth.validation.js";
+import { ValidationError } from "../../errors/validation.error.js";
+import { rotateRefreshToken } from "./session.service.js";
+
+const setRefreshToken = (res: Response, token: string) => {
+  const expiresAt = new Date(
+    Date.now() + authConfig.SESSION_ABSOLUTE_EXPIRY_MS,
+  );
+
+  setCookie(res, token, expiresAt);
+};
 
 const registerUser = async (
   req: Request<
@@ -28,7 +40,7 @@ const registerUser = async (
 };
 
 const loginUser = async (
-  req: Request<{}, SuccessResponse<LoginUserResponse>, LoginUserRequest>,
+  req: Request<{}, SuccessResponse<LoginUserResponse>, LoginUserRequestBody>,
   res: Response<SuccessResponse<LoginUserResponse>>,
 ) => {
   const ipHash = req.ip;
@@ -41,13 +53,8 @@ const loginUser = async (
   });
 
   if ("refreshToken" in result) {
-    const expiresAt = new Date(
-      Date.now() + authConfig.SESSION_ABSOLUTE_EXPIRY_MS,
-    );
-
     const { refreshToken, ...publicResult } = result;
-    setCookie(res, refreshToken, expiresAt);
-
+    setRefreshToken(res, refreshToken);
     return successResponse(res, 200, publicResult, message);
   }
 
@@ -65,11 +72,7 @@ const verifyOtp = async (req: Request, res: Response) => {
     otp,
   });
 
-  const expiresAt = new Date(
-    new Date().getTime() + authConfig.SESSION_ABSOLUTE_EXPIRY_MS,
-  );
-
-  setCookie(res, refreshToken, expiresAt);
+  setRefreshToken(res, refreshToken);
 
   return successResponse(
     res,
@@ -79,4 +82,20 @@ const verifyOtp = async (req: Request, res: Response) => {
   );
 };
 
-export default { registerUser, loginUser, verifyOtp };
+const rotateTokens = async (req: Request, res: Response) => {
+  const token = req.cookies.refreshToken;
+  if (!token) {
+    throw new ValidationError("Refresh token is missing");
+  }
+  const { accessToken, refreshToken } = await rotateRefreshToken(token);
+
+  setRefreshToken(res, refreshToken);
+
+  return successResponse(
+    res,
+    200,
+    { accessToken },
+    "Tokens rotated successfully",
+  );
+};
+export default { registerUser, loginUser, verifyOtp, rotateTokens };
