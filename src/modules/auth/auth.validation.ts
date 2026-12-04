@@ -35,3 +35,14 @@ export const loginUserRequest = z.object({
 });
 
 export type LoginUserRequestBody = z.infer<typeof loginUserSchema>;
+
+export const verifyOtpSchema = z.object({
+  email: z.email("Invalid email address").trim(),
+  otp: z.number("OTP must be a number").int("OTP must be an integer"),
+});
+
+export const verifyOtpRequest = z.object({
+  body: verifyOtpSchema,
+});
+
+export type VerifyOtpRequestBody = z.infer<typeof verifyOtpSchema>;
