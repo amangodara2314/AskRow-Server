@@ -53,7 +53,3 @@ export function decrypt(encryptedData: {
 
   return decrypted.toString("utf-8");
 }
-
-const encryptedData = encrypt(JSON.stringify({ name: "aman" }));
-console.log("Encrypted data", encryptedData);
-console.log("decrypted data", JSON.parse(decrypt(encryptedData)));

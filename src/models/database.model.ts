@@ -1,8 +1,8 @@
-const mongoose = require("mongoose");
+import mongoose, { InferSchemaType } from "mongoose";
 
 const encryptedConfigSchema = new mongoose.Schema(
   {
-    ciphertext: {
+    cipherText: {
       type: String,
       required: true,
     },
@@ -19,7 +19,7 @@ const encryptedConfigSchema = new mongoose.Schema(
 
     keyVersion: {
       type: Number,
-      required: true,
+      required: false,
       default: 1,
     },
   },
@@ -68,4 +68,9 @@ databaseSchema.index({
 
 const Database = mongoose.model("Database", databaseSchema);
 
-module.exports = Database;
+export type DatabaseDocument = Pick<
+  InferSchemaType<typeof databaseSchema>,
+  "name" | "provider" | "userId" | "encryptedConfig"
+>;
+
+export default Database;
