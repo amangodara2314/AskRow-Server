@@ -1,4 +1,4 @@
-import { randomBytes, createCipheriv } from "node:crypto";
+import { randomBytes, createCipheriv, createDecipheriv } from "node:crypto";
 import "dotenv/config";
 const secretKey = process.env.ENCRYPTION_SECRET_KEY || "";
 
@@ -26,9 +26,34 @@ export function encrypt(text: string) {
 
   return {
     iv: iv.toString("base64"),
-    encryptedData: encrypted.toString("base64"),
+    cipherText: encrypted.toString("base64"),
     authTag: authTag.toString("base64"),
   };
 }
 
-console.log(encrypt("Hello i am aman"));
+export function decrypt(encryptedData: {
+  cipherText: string;
+  iv: string;
+  authTag: string;
+}) {
+  const iv = Buffer.from(encryptedData.iv, "base64");
+
+  const authTag = Buffer.from(encryptedData.authTag, "base64");
+
+  const ciphertext = Buffer.from(encryptedData.cipherText, "base64");
+
+  const decipher = createDecipheriv("aes-256-gcm", key, iv);
+
+  decipher.setAuthTag(authTag);
+
+  const decrypted = Buffer.concat([
+    decipher.update(ciphertext),
+    decipher.final(),
+  ]);
+
+  return decrypted.toString("utf-8");
+}
+
+const encryptedData = encrypt(JSON.stringify({ name: "aman" }));
+console.log("Encrypted data", encryptedData);
+console.log("decrypted data", JSON.parse(decrypt(encryptedData)));
