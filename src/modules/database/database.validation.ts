@@ -1,4 +1,5 @@
 import * as z from "zod";
+import { DATABASE_PROVIDERS } from "../../models/database.model";
 
 const createDatabaseSchema = z.object({
   name: z
@@ -7,8 +8,8 @@ const createDatabaseSchema = z.object({
     .min(3, "Name must be at least 3 characters long")
     .max(100, "Name must be at most 100 characters long"),
   provider: z.enum(
-    ["postgresql", "mysql"],
-    "Provider must be either postgresql or mysql",
+    DATABASE_PROVIDERS,
+    `Provider must be one of ${DATABASE_PROVIDERS.join(", ")}`,
   ),
   host: z
     .string("Host is required")
@@ -39,3 +40,19 @@ export const createDatabaseRequest = z.object({
 });
 
 export type CreateDatabaseRequest = z.infer<typeof createDatabaseRequest>;
+
+export const getDatabasesQuerySchema = z
+  .object({
+    name: z.string("Name must be string").trim().optional(),
+    provider: z
+      .enum(
+        DATABASE_PROVIDERS,
+        `Provider must be one of ${DATABASE_PROVIDERS.join(", ")}`,
+      )
+      .optional(),
+  })
+  .optional();
+
+export const getDatabasesRequest = z.object({
+  query: getDatabasesQuerySchema,
+});

@@ -1,4 +1,4 @@
-import jwt, { JwtPayload } from "jsonwebtoken";
+import jwt from "jsonwebtoken";
 import authConfig from "../config/auth.config.js";
 import type { DocId } from "../types/index.js";
 
@@ -10,8 +10,8 @@ if (!secret) {
 }
 
 export type AccessTokenPayload = {
-  userId: DocId;
-  sessionId: DocId;
+  userId: string;
+  sessionId: string;
 };
 
 export function signAccessToken({ userId, sessionId }: AccessTokenPayload) {

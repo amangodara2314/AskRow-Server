@@ -2,7 +2,11 @@ import mongoose from "mongoose";
 import { encrypt } from "../../utils/encryption.js";
 import databaseRepository from "./database.repository.js";
 import type { CreateDatabaseBody } from "./database.validation.js";
-import { DocId } from "../../types/index.js";
+import type {
+  DocId,
+  DatabaseFilters,
+  GetDatabasesQuery,
+} from "../../types/index.js";
 import type { DatabaseDocument } from "../../models/database.model.js";
 
 async function createDatabase(
@@ -25,4 +29,24 @@ async function createDatabase(
   return database;
 }
 
-export default { createDatabase };
+async function getDatabases(userId: string, query: GetDatabasesQuery) {
+  const filters: DatabaseFilters = {
+    userId: userId,
+  };
+
+  if (query.name) {
+    filters.name = new RegExp(
+      query.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+      "i",
+    );
+  }
+  if (query.provider) {
+    filters.provider = query.provider;
+  }
+
+  const databases = await databaseRepository.findDatabase(filters);
+
+  return databases;
+}
+
+export default { createDatabase, getDatabases };

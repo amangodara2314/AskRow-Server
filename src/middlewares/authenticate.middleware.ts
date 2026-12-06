@@ -4,6 +4,7 @@ import { validateAccessToken } from "../utils/access-token";
 
 async function authenticate(req: Request, res: Response, next: NextFunction) {
   const authHeader = req.headers.authorization;
+
   if (!authHeader) {
     throw new AppError("Access denied. Token missing or malformed.", 401);
   }

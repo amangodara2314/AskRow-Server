@@ -202,8 +202,8 @@ export async function rotateRefreshToken(token: string) {
       );
 
       const accessToken = signAccessToken({
-        sessionId: currentSession._id,
-        userId: currentSession._id,
+        sessionId: currentSession._id.toString(),
+        userId: currentSession._id.toString(),
       });
 
       return {

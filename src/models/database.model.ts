@@ -1,5 +1,7 @@
 import mongoose, { InferSchemaType } from "mongoose";
 
+export const DATABASE_PROVIDERS = ["postgresql", "mysql"];
+
 const encryptedConfigSchema = new mongoose.Schema(
   {
     cipherText: {
@@ -46,7 +48,7 @@ const databaseSchema = new mongoose.Schema(
 
     provider: {
       type: String,
-      enum: ["postgresql", "mysql"],
+      enum: DATABASE_PROVIDERS,
       required: true,
     },
 
@@ -60,6 +62,8 @@ const databaseSchema = new mongoose.Schema(
     timestamps: true,
   },
 );
+
+databaseSchema.index({ name: 1, provider: -1 });
 
 databaseSchema.index({
   userId: 1,
