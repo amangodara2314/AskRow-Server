@@ -6,13 +6,18 @@ import {
   successResponse,
 } from "../../utils/response-helpers.js";
 import type { DatabaseDocument } from "../../models/database.model.js";
+import { AppError } from "../../errors/app.error.js";
+import { ValidationError } from "../../errors/validation.error.js";
 
 const createDatabase = async (
   req: Request<{}, SuccessResponse<DatabaseDocument>, CreateDatabaseBody>,
   res: Response<SuccessResponse<DatabaseDocument>>,
 ) => {
   const data = req.body;
-  const userId = req.user.id;
+  if (!req.user) {
+    throw new ValidationError("User missing in request object");
+  }
+  const userId = req.user.userId;
   const result = await databaseService.createDatabase({ ...data, userId });
 
   return successResponse(res, 201, result, "Database created successfully");

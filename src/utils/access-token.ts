@@ -1,4 +1,4 @@
-import jwt from "jsonwebtoken";
+import jwt, { JwtPayload } from "jsonwebtoken";
 import authConfig from "../config/auth.config.js";
 import type { DocId } from "../types/index.js";
 
@@ -9,7 +9,7 @@ if (!secret) {
   throw new Error("ACCESS_TOKEN_SECRET is missing");
 }
 
-type AccessTokenPayload = {
+export type AccessTokenPayload = {
   userId: DocId;
   sessionId: DocId;
 };
@@ -21,5 +21,17 @@ export function signAccessToken({ userId, sessionId }: AccessTokenPayload) {
 }
 
 export function validateAccessToken(token: string) {
-  return jwt.verify(token, secret);
+  const decoded = jwt.verify(token, secret);
+  if (
+    typeof decoded === "string" ||
+    typeof decoded.userId !== "string" ||
+    typeof decoded.sessionId !== "string"
+  ) {
+    throw new Error("Invalid token payload");
+  }
+
+  return {
+    userId: decoded.userId,
+    sessionId: decoded.sessionId,
+  };
 }
