@@ -6,7 +6,7 @@ const createDatabase = async (data: DatabaseDocument) => {
 };
 
 const findDatabaseById = async (id: DocId) => {
-  return await Database.findById(id);
+  return await Database.findById(id).lean();
 };
 
 const findDatabase = async (query: DatabaseFilters) => {

@@ -1,4 +1,11 @@
-export type TableColumns = {
-  table_name: string;
-  table_columns: string[];
+export type TableSchema = {
+  name: string;
+  comment?: string;
+  columns: {
+    name: string;
+    type: string;
+    nullable: boolean;
+    comment?: string;
+  }[];
+  constraints: string[];
 };

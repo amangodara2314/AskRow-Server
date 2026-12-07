@@ -29,6 +29,9 @@ const retryOrContinue = (next: "execute" | "answer") => (state: GraphState) => {
 const afterClassification = (state: GraphState) =>
   state.intent === "DATABASE_QUERY" ? "getTables" : END;
 
+const afterSelectTables = (state: GraphState) =>
+  state.selectedTables.length > 0 ? "getSchema" : END;
+
 const graph = new StateGraph(State)
   .addNode("classifyIntent", classifyIntent)
   .addNode("getTables", getTables)
@@ -38,15 +41,15 @@ const graph = new StateGraph(State)
   .addNode("validate", validateSqlNode)
   .addNode("execute", executeQuery)
   .addNode("answer", answer)
+  .addNode("giveUp", giveUp)
   .addEdge(START, "classifyIntent")
   .addConditionalEdges("classifyIntent", afterClassification, [
     "getTables",
     END,
   ])
   .addEdge("getTables", "selectTables")
-  .addEdge("selectTables", "getSchema")
+  .addConditionalEdges("selectTables", afterSelectTables, ["getSchema", END])
   .addEdge("getSchema", "generateSql")
-  .addNode("giveUp", giveUp)
   .addConditionalEdges("generateSql", afterGenerate, ["validate", END])
   .addConditionalEdges("validate", retryOrContinue("execute"), [
     "generateSql",
@@ -63,11 +66,15 @@ const graph = new StateGraph(State)
   .compile();
 
 const result = await graph.invoke({
-  messages: [new HumanMessage("Hello! how to use this tool?")],
+  messages: [
+    new HumanMessage(
+      "Hello! Provide me with a list of students and their admission information?",
+    ),
+  ],
   retryCount: 0,
 });
 
 console.log(result.messages.map((m) => m.text).join("\n\n"));
-console.log("Retry Count :", result.retryCount);
+console.log("Retry count :", result.retryCount);
 
 export default graph;

@@ -8,6 +8,7 @@ import type {
   GetDatabasesQuery,
 } from "../../types/index.js";
 import type { DatabaseDocument } from "../../models/database.model.js";
+import { NotFoundError } from "../../errors/not-found.error.js";
 
 async function createDatabase(
   data: CreateDatabaseBody & { userId: DocId },
@@ -49,4 +50,13 @@ async function getDatabases(userId: string, query: GetDatabasesQuery) {
   return databases;
 }
 
-export default { createDatabase, getDatabases };
+async function getDatabaseById(id: DocId) {
+  const database = await databaseRepository.findDatabaseById(id);
+  if (!database) {
+    throw new NotFoundError("database");
+  }
+  const { encryptedConfig, ...rest } = database;
+  return rest;
+}
+
+export default { createDatabase, getDatabases, getDatabaseById };

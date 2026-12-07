@@ -1,57 +1,72 @@
 import pool from "../../config/pg.config.js";
-import { TableColumns } from "../../types/index.js";
-import { GraphState, GraphStateUpdate } from "../state.js";
+import type { TableSchema } from "../../types/index.js";
+import { GraphState } from "../state.js";
+
+const COLUMNS_SQL = `
+  SELECT n.nspname AS schema, c.relname AS table, a.attname AS column,
+         format_type(a.atttypid, a.atttypmod) AS type,
+         NOT a.attnotnull AS nullable,
+         col_description(c.oid, a.attnum) AS comment
+  FROM pg_class c
+  JOIN pg_namespace n ON n.oid = c.relnamespace
+  JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum > 0 AND NOT a.attisdropped
+  WHERE c.relkind IN ('r', 'p')
+    AND (n.nspname || '.' || c.relname) = ANY($1)
+  ORDER BY n.nspname, c.relname, a.attnum;
+`;
+
+const CONSTRAINTS_SQL = `
+  SELECT n.nspname AS schema, c.relname AS table,
+         pg_get_constraintdef(con.oid) AS def
+  FROM pg_constraint con
+  JOIN pg_class c ON c.oid = con.conrelid
+  JOIN pg_namespace n ON n.oid = c.relnamespace
+  WHERE con.contype IN ('p', 'f')
+    AND (n.nspname || '.' || c.relname) = ANY($1);
+`;
+
+const q = (s: string) => `"${s.replace(/"/g, '""')}"`;
+
+const toPromptText = (t: TableSchema) => {
+  const [schema, ...rest] = t.name.split(".");
+  const table = `${q(schema)}.${q(rest.join("."))}`;
+  const cols = t.columns
+    .map(
+      (c) =>
+        `${q(c.name)} ${c.type}${c.nullable ? "" : " NOT NULL"}${c.comment ? ` -- ${c.comment}` : ""}`,
+    )
+    .join(",\n  ");
+  const cons = t.constraints.map((c) => `  ${c}`).join("\n");
+  return `${table}(\n  ${cols}\n)${cons ? `\n${cons}` : ""}`;
+};
 
 export const getSchema = async (state: GraphState) => {
   const { selectedTables } = state;
-  const query = `
-    SELECT 
-        cols.table_name, 
-        cols.column_name, 
-        cols.data_type, 
-        cols.is_nullable, 
-        CASE 
-            WHEN kcu.column_name IS NOT NULL THEN 'Foreign Key' 
-            ELSE NULL 
-        END AS constraint_type, 
-        ccu.table_name AS referenced_table, 
-        ccu.column_name AS referenced_column 
-    FROM information_schema.columns cols 
-    LEFT JOIN information_schema.key_column_usage kcu 
-        ON cols.table_schema = kcu.table_schema 
-        AND cols.table_name = kcu.table_name 
-        AND cols.column_name = kcu.column_name 
-    LEFT JOIN information_schema.constraint_column_usage ccu 
-        ON kcu.constraint_name = ccu.constraint_name 
-        AND kcu.table_schema = ccu.table_schema 
-    LEFT JOIN information_schema.table_constraints tc 
-        ON kcu.constraint_name = tc.constraint_name 
-        AND kcu.table_schema = tc.table_schema 
-        AND tc.constraint_type = 'FOREIGN KEY' 
-    WHERE cols.table_schema = 'public' 
-      AND cols.table_name = ANY($1)  -- Evaluates dynamically against the passed array
-    ORDER BY cols.table_name, cols.ordinal_position;
-  `;
-  const result = await pool.query(query, [selectedTables]);
 
-  const tableMap = new Map<string, string[]>();
+  const [columnRes, constraintRes] = await Promise.all([
+    pool.query(COLUMNS_SQL, [selectedTables]),
+    pool.query(CONSTRAINTS_SQL, [selectedTables]),
+  ]);
 
-  for (const row of result.rows) {
-    if (!tableMap.has(row.table_name)) {
-      tableMap.set(row.table_name, []);
-    }
-    tableMap.get(row.table_name)!.push(row.column_name);
+  const tables = new Map<string, TableSchema>();
+
+  for (const r of columnRes.rows) {
+    const key = `${r.schema}.${r.table}`;
+    if (!tables.has(key))
+      tables.set(key, { name: key, columns: [], constraints: [] });
+    tables.get(key)!.columns.push({
+      name: r.column,
+      type: r.type,
+      nullable: r.nullable,
+      comment: r.comment ?? undefined,
+    });
   }
 
-  const output: TableColumns[] = Array.from(
-    tableMap,
-    ([table_name, table_columns]) => ({
-      table_name,
-      table_columns,
-    }),
-  );
+  for (const r of constraintRes.rows) {
+    tables.get(`${r.schema}.${r.table}`)?.constraints.push(r.def);
+  }
 
-  return {
-    selectedTablesSchema: output,
-  };
+  const output = [...tables.values()].map(toPromptText).join("\n\n");
+
+  return { selectedTablesSchema: output };
 };

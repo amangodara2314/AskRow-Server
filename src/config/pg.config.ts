@@ -1,10 +1,7 @@
 import { Pool } from "pg";
 
-const connectionString = "postgres://localhost:5432";
-
-// if (!connectionString) {
-//   throw new Error("PG_DATABASE_URL is required for SQL queries.");
-// }
+const connectionString =
+  "postgresql://postgres:postgres@localhost:5432/postgres";
 
 const pool = new Pool({ connectionString });
 

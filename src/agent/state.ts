@@ -6,11 +6,10 @@ const State = new StateSchema({
   intent: z.enum(["DATABASE_QUERY", "IRRELEVANT"]),
   tables: z.array(z.string()),
   selectedTables: z.array(z.string()),
-  selectedTablesSchema: z.array(
-    z.object({ table_name: z.string(), table_columns: z.array(z.string()) }),
-  ),
+  selectedTablesSchema: z.string(),
   sql: z.string(),
   error: z.string(),
+  errorKind: z.enum(["sql"]).nullish(),
   result: z.string(),
   retryCount: z.number(),
 });
