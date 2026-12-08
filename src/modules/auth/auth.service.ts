@@ -1,8 +1,10 @@
 import { AppError } from "../../errors/app.error.js";
+import { UnauthorizedError } from "../../errors/auth.error.js";
 import { ConflictError } from "../../errors/conflict.error.js";
 import { NotFoundError } from "../../errors/not-found.error.js";
 import { UserDocument } from "../../models/user.model.js";
 import { enqueueEmailJob } from "../../queues/email.queue.js";
+import type { DocId } from "../../types/db.types.js";
 import { hashPassword } from "../../utils/password.js";
 import authRepository from "./auth.repository.js";
 import otpService from "./otp.service.js";
@@ -66,7 +68,7 @@ async function login({
 }) {
   const { email, password } = data;
 
-  const user = await authRepository.findUserByEmail(email);
+  const user = await authRepository.findUserByEmail(email, ["+password"]);
 
   if (!user) {
     throw new NotFoundError("Invalid email or password");
@@ -134,8 +136,22 @@ async function verifyOtp({
   return await createSession({ userId: user._id, ipHash, userAgent });
 }
 
+async function getUser(userId: DocId) {
+  const user = await authRepository.findUserById(userId, [
+    "-__v",
+    "-isVerified",
+  ]);
+
+  if (!user) throw new UnauthorizedError("User not found. Please login again");
+
+  const { password, ...rest } = user;
+
+  return rest;
+}
+
 export default {
   register,
   login,
   verifyOtp,
+  getUser,
 };

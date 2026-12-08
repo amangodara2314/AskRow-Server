@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
-import { AppError } from "../errors/app.error";
-import { validateAccessToken } from "../utils/access-token";
+import { AppError } from "../errors/app.error.js";
+import { validateAccessToken } from "../utils/access-token.js";
 
 async function authenticate(req: Request, res: Response, next: NextFunction) {
   const authHeader = req.headers.authorization;

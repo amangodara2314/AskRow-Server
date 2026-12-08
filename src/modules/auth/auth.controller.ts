@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import type {
+  GetMeResponse,
   LoginUserResponse,
   RegisterUserResponse,
 } from "../../types/index.js";
@@ -98,4 +99,17 @@ const rotateTokens = async (req: Request, res: Response) => {
     "Tokens rotated successfully",
   );
 };
-export default { registerUser, loginUser, verifyOtp, rotateTokens };
+
+const getMe = async (
+  req: Request,
+  res: Response<SuccessResponse<GetMeResponse>>,
+) => {
+  if (!req.user) {
+    throw new ValidationError("User missing in request object");
+  }
+  const id = req.user.userId;
+  const result = await authService.getUser(id);
+
+  return successResponse(res, 200, result, "User found.");
+};
+export default { registerUser, loginUser, verifyOtp, rotateTokens, getMe };

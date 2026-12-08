@@ -6,6 +6,7 @@ import {
   registerUserRequest,
   verifyOtpRequest,
 } from "./auth.validation.js";
+import authenticate from "../../middlewares/authenticate.middleware.js";
 
 const authRouter = express.Router();
 
@@ -22,6 +23,9 @@ authRouter.post(
   validate(verifyOtpRequest),
   authController.verifyOtp,
 );
+
 authRouter.post("/rotate-tokens", authController.rotateTokens);
+
+authRouter.get("/me", authenticate, authController.getMe);
 
 export default authRouter;

@@ -5,12 +5,12 @@ async function createUser(data: UserDocument) {
   return await User.create(data);
 }
 
-async function findUserById(id: string) {
-  return await User.findById(id);
+async function findUserById(id: DocId, select: string[] = []) {
+  return await User.findById(id).select(select.join(" ")).lean();
 }
 
-async function findUserByEmail(email: string) {
-  return await User.findOne({ email });
+async function findUserByEmail(email: string, select: string[] = []) {
+  return await User.findOne({ email }).select(select.join(" ")).lean();
 }
 
 async function updateUserById(id: DocId, data: Partial<UserDocument>) {
