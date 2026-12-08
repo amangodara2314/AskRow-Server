@@ -15,7 +15,7 @@ async function authenticate(req: Request, res: Response, next: NextFunction) {
   try {
     const decoded = validateAccessToken(token);
 
-    req.user = decoded;
+    req.user = { ...decoded, token };
     next();
   } catch (err) {
     throw new AppError("Invalid or expired token.", 401);

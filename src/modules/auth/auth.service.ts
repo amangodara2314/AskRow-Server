@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { AppError } from "../../errors/app.error.js";
 import { UnauthorizedError } from "../../errors/auth.error.js";
 import { ConflictError } from "../../errors/conflict.error.js";
@@ -9,6 +10,7 @@ import { hashPassword } from "../../utils/password.js";
 import authRepository from "./auth.repository.js";
 import otpService from "./otp.service.js";
 import { createSession } from "./session.service.js";
+import sessionRepository from "./session.repository.js";
 
 async function register(data: UserDocument) {
   const { email, name, password } = data;
@@ -113,7 +115,7 @@ async function verifyOtp({
   ipHash?: string;
   userAgent?: string;
   email: string;
-  otp: number;
+  otp: string;
 }) {
   const user = await authRepository.findUserByEmail(email);
 
@@ -149,9 +151,27 @@ async function getUser(userId: DocId) {
   return rest;
 }
 
+async function logout(userId: DocId, sessionId: string) {
+  const user = await authRepository.findUserById(userId, ["_id"]);
+  if (!user) throw new UnauthorizedError("User not found. Please login again");
+  const now = new Date();
+
+  await mongoose.connection.transaction(async (session) => {
+    await sessionRepository.revokeSession(
+      sessionId,
+      "session_expired",
+      now,
+      session,
+    );
+  });
+
+  return true;
+}
+
 export default {
   register,
   login,
   verifyOtp,
   getUser,
+  logout,
 };

@@ -38,7 +38,9 @@ export type LoginUserRequestBody = z.infer<typeof loginUserSchema>;
 
 export const verifyOtpSchema = z.object({
   email: z.email("Invalid email address").trim(),
-  otp: z.number("OTP must be a number").int("OTP must be an integer"),
+  otp: z
+    .string("OTP must be a string")
+    .regex(/^\d{6}$/, "OTP must be a 6-digit number"),
 });
 
 export const verifyOtpRequest = z.object({

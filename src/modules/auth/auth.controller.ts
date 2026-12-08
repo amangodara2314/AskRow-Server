@@ -130,4 +130,24 @@ const getMe = async (
 
   return successResponse(res, 200, result, "User found.");
 };
-export default { registerUser, loginUser, verifyOtp, rotateTokens, getMe };
+
+const logout = async (req: Request, res: Response<SuccessResponse<null>>) => {
+  if (!req.user) {
+    throw new ValidationError("User missing in request object");
+  }
+  const id = req.user.userId;
+  const sessionId = req.user.sessionId;
+
+  await authService.logout(id, sessionId);
+
+  return successResponse(res, 200, null, "Logout successful.");
+};
+
+export default {
+  registerUser,
+  loginUser,
+  verifyOtp,
+  rotateTokens,
+  getMe,
+  logout,
+};

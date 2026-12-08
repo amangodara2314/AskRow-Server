@@ -92,7 +92,7 @@ async function issueOtp(email: string) {
     throw new AppError("Too many requests. Please try again later", 429);
   }
 
-  const otp = generateOtp();
+  const otp = generateOtp().toString();
   const otpHash = hashOtp(email, otp);
   const otpKey = REDIS_KEYS.otpKey(email);
   await redis
@@ -105,7 +105,7 @@ async function issueOtp(email: string) {
   return { otp, otpHash };
 }
 
-async function verifyOtp(email: string, otp: number) {
+async function verifyOtp(email: string, otp: string) {
   const otpHash = hashOtp(email, otp);
   const otpKey = REDIS_KEYS.otpKey(email);
 

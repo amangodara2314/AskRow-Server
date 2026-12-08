@@ -27,9 +27,10 @@ export async function enqueueEmailJob({
   jobType,
   to,
   name,
-  otp = "",
+  otp,
 }: EnqueueEmailJob) {
   if (jobType === "email-verification") {
+    if (!otp) throw new Error("OTP is required for email verification job");
     const { html, text, subject } = getEmailTemplate({
       template: "email-verification",
       data: { otp, name, email: to, expiryMinutes: 10 },

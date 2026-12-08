@@ -26,6 +26,10 @@ authRouter.post(
 
 authRouter.post("/rotate-tokens", authController.rotateTokens);
 
-authRouter.get("/me", authenticate, authController.getMe);
+authRouter.use(authenticate);
+
+authRouter.get("/me", authController.getMe);
+
+authRouter.get("/logout", authController.logout);
 
 export default authRouter;
