@@ -6,7 +6,7 @@ function generateOtp() {
   return randomInt(100000, 1000000).toString();
 }
 
-function hashOtp(email: string, otp: string) {
+function hashOtp(email: string, otp: number) {
   return createHmac("sha256", OTP_SECRET)
     .update(`email:${email}:${otp}`)
     .digest("hex");

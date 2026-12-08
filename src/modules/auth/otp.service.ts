@@ -105,7 +105,7 @@ async function issueOtp(email: string) {
   return { otp, otpHash };
 }
 
-async function verifyOtp(email: string, otp: string) {
+async function verifyOtp(email: string, otp: number) {
   const otpHash = hashOtp(email, otp);
   const otpKey = REDIS_KEYS.otpKey(email);
 

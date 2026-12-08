@@ -113,7 +113,7 @@ async function verifyOtp({
   ipHash?: string;
   userAgent?: string;
   email: string;
-  otp: string;
+  otp: number;
 }) {
   const user = await authRepository.findUserByEmail(email);
 

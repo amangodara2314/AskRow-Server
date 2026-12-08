@@ -3,6 +3,7 @@ import type {
   GetMeResponse,
   LoginUserResponse,
   RegisterUserResponse,
+  SuccessfulLoginResponse,
 } from "../../types/index.js";
 import authService from "./auth.service.js";
 import {
@@ -14,6 +15,7 @@ import authConfig from "../../config/auth.config.js";
 import type {
   LoginUserRequestBody,
   RegisterUserRequestBody,
+  VerifyOtpRequestBody,
 } from "./auth.validation.js";
 import { ValidationError } from "../../errors/validation.error.js";
 import { rotateRefreshToken } from "./session.service.js";
@@ -62,7 +64,20 @@ const loginUser = async (
   return successResponse(res, 200, result, message);
 };
 
-const verifyOtp = async (req: Request, res: Response) => {
+const verifyOtp = async (
+  req: Request<
+    {},
+    SuccessResponse<
+      Pick<SuccessfulLoginResponse, "accessToken" | "refreshToken">
+    >,
+    VerifyOtpRequestBody
+  >,
+  res: Response<
+    SuccessResponse<
+      Pick<SuccessfulLoginResponse, "accessToken" | "refreshToken">
+    >
+  >,
+) => {
   const ipHash = req.ip;
   const userAgent = req.get("User-Agent");
   const { email, otp } = req.body;
@@ -83,7 +98,10 @@ const verifyOtp = async (req: Request, res: Response) => {
   );
 };
 
-const rotateTokens = async (req: Request, res: Response) => {
+const rotateTokens = async (
+  req: Request,
+  res: Response<SuccessResponse<{ accessToken: string }>>,
+) => {
   const token = req.cookies.refreshToken;
   if (!token) {
     throw new ValidationError("Refresh token is missing");
