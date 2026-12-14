@@ -30,6 +30,6 @@ authRouter.use(authenticate);
 
 authRouter.get("/me", authController.getMe);
 
-authRouter.get("/logout", authController.logout);
+authRouter.post("/logout", authController.logout);
 
 export default authRouter;
