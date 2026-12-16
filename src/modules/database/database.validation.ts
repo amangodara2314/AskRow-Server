@@ -21,11 +21,11 @@ const createDatabaseSchema = z.object({
     .int("Port must be an integer")
     .positive("Port must be a positive number")
     .default(5432),
-  username: z
-    .string("Username is required")
+  user: z
+    .string("user is required")
     .trim()
-    .min(1, "Username must be at least 1 character long")
-    .max(100, "Username must be at most 100 characters long"),
+    .min(1, "user must be at least 1 character long")
+    .max(100, "user must be at most 100 characters long"),
   password: z
     .string("Password is required")
     .trim()
@@ -34,6 +34,8 @@ const createDatabaseSchema = z.object({
 });
 
 export type CreateDatabaseBody = z.infer<typeof createDatabaseSchema>;
+
+export type DatabaseConfig = Omit<CreateDatabaseBody, "name" | "provider">;
 
 export const createDatabaseRequest = z.object({
   body: createDatabaseSchema,

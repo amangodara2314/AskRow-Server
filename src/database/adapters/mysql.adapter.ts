@@ -4,6 +4,11 @@ import mysql, {
   ResultSetHeader,
   RowDataPacket,
 } from "mysql2/promise";
+import type { DatabaseAdapter } from "../types/db.interface";
+
+const USER_DB_POOL_SIZE = process.env.USER_DB_POOL_SIZE
+  ? parseInt(process.env.USER_DB_POOL_SIZE)
+  : 3;
 
 export interface MySQLConfig {
   host: string;
@@ -11,7 +16,6 @@ export interface MySQLConfig {
   user: string;
   password: string;
   database: string;
-  connectionLimit?: number;
   ssl?: boolean;
 }
 
@@ -27,7 +31,7 @@ export class MySQLAdapter implements DatabaseAdapter {
       password: config.password,
       database: config.database,
       waitForConnections: true,
-      connectionLimit: config.connectionLimit ?? 10,
+      connectionLimit: USER_DB_POOL_SIZE,
       queueLimit: 0,
       ...(config.ssl && { ssl: { rejectUnauthorized: true } }),
     };

@@ -5,8 +5,8 @@ const createDatabase = async (data: DatabaseDocument) => {
   return await Database.create(data);
 };
 
-const findDatabaseById = async (id: DocId) => {
-  return await Database.findById(id).lean();
+const findDatabaseById = async (id: DocId, select: string[] = [""]) => {
+  return await Database.findById(id).select(select.join(" ")).lean();
 };
 
 const findDatabase = async (query: DatabaseFilters) => {

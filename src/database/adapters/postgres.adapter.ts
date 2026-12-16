@@ -1,4 +1,5 @@
 import { Pool, PoolConfig } from "pg";
+import type { DatabaseAdapter } from "../types/db.interface";
 
 const USER_DB_POOL_SIZE = process.env.USER_DB_POOL_SIZE
   ? parseInt(process.env.USER_DB_POOL_SIZE)
@@ -10,10 +11,7 @@ export interface PostgresConfig {
   user: string;
   password: string;
   database: string;
-  connectionLimit?: number;
   ssl?: boolean;
-  readOnly?: boolean;
-  queryTimeoutMs?: number;
 }
 
 export class PostgresAdapter implements DatabaseAdapter {
