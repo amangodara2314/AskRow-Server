@@ -10,7 +10,9 @@ export type ConnectionRecord =
   | { provider: "postgres"; config: PostgresConfig }
   | { provider: "mysql"; config: MySQLConfig };
 
-export async function loadDatabase(databaseId: string) {
+export async function loadDatabase(
+  databaseId: string,
+): Promise<ConnectionRecord> {
   const database = await databaseRepository.findDatabaseById(databaseId, [
     "+encryptedConfig",
   ]);
@@ -21,11 +23,19 @@ export async function loadDatabase(databaseId: string) {
   const decrypted = decrypt(encryptedConfig);
   const dbConfig: DatabaseConfig = JSON.parse(decrypted);
 
-  return {
-    ...dbConfig,
-    provider,
-    ssl: true,
-  };
+  const config = { ...dbConfig, ssl: true };
+
+  switch (provider) {
+    case "postgres":
+      return { provider, config };
+    case "mysql":
+      return { provider, config };
+    default: {
+      throw new Error(
+        `Unsupported database provider: ${String(provider)}`,
+      );
+    }
+  }
 }
 
 export async function createAdapter(

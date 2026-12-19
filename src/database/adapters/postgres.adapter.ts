@@ -19,11 +19,12 @@ export class PostgresAdapter implements DatabaseAdapter {
   private connectPromise: Promise<void> | null = null;
   private readonly config: PoolConfig;
   constructor(config: PostgresConfig) {
+    const ssl = config.ssl ? config.ssl : false;
     this.config = {
       ...config,
       max: USER_DB_POOL_SIZE,
       statement_timeout: 10_000,
-      ...(config.ssl && { ssl: true }),
+      ssl,
     };
   }
 

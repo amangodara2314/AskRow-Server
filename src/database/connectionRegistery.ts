@@ -9,7 +9,7 @@ export class ConnectionRegistry<R> {
   private idleMs: number;
   private maxEntries: number;
   constructor(
-    private load: (id: string) => Promise<R>,
+    private load: (databaseId: string) => Promise<R>,
     private create: (config: R) => Promise<DatabaseAdapter>,
     opts: {
       idleMs: number;
