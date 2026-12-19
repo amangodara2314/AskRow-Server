@@ -1,5 +1,5 @@
 import * as z from "zod";
-import { DATABASE_PROVIDERS } from "../../models/database.model";
+import { DATABASE_PROVIDERS } from "../../models/database.model.js";
 
 const createDatabaseSchema = z.object({
   name: z
@@ -17,7 +17,7 @@ const createDatabaseSchema = z.object({
     .min(1, "Host must be at least 1 character long")
     .max(100, "Host must be at most 100 characters long"),
   port: z
-    .number("Port is required")
+    .number("Port is required and must be a number")
     .int("Port must be an integer")
     .positive("Port must be a positive number")
     .default(5432),
@@ -26,11 +26,18 @@ const createDatabaseSchema = z.object({
     .trim()
     .min(1, "user must be at least 1 character long")
     .max(100, "user must be at most 100 characters long"),
+  database: z
+    .string("database is required")
+    .trim()
+    .min(1, "database must be at least 1 character long")
+    .max(500, "database must be at most 500 characters long"),
   password: z
     .string("Password is required")
     .trim()
     .min(1, "Password must be at least 1 character long")
     .max(150, "Password must be at most 150 characters long"),
+
+  ssl: z.boolean("SSL must be a boolean").optional().default(true),
 });
 
 export type CreateDatabaseBody = z.infer<typeof createDatabaseSchema>;

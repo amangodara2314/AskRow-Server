@@ -1,6 +1,6 @@
 import mongoose, { InferSchemaType } from "mongoose";
 
-export const DATABASE_PROVIDERS = ["postgres", "mysql"];
+export const DATABASE_PROVIDERS = ["postgres", "mysql"] as const;
 
 const encryptedConfigSchema = new mongoose.Schema(
   {

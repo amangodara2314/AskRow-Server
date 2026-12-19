@@ -2,7 +2,13 @@ import Database, { DatabaseDocument } from "../../models/database.model.js";
 import type { DatabaseFilters, DocId } from "../../types/index.js";
 
 const createDatabase = async (data: DatabaseDocument) => {
-  return await Database.create(data);
+  const db = await Database.create(data);
+  return {
+    name: db.name,
+    _id: db._id,
+    provider: db.provider,
+    createdAt: db.createdAt,
+  };
 };
 
 const findDatabaseById = async (id: DocId, select: string[] = [""]) => {

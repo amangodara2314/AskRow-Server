@@ -23,7 +23,7 @@ export class PostgresAdapter implements DatabaseAdapter {
       ...config,
       max: USER_DB_POOL_SIZE,
       statement_timeout: 10_000,
-      ...(config.ssl && { ssl: { rejectUnauthorized: true } }),
+      ...(config.ssl && { ssl: true }),
     };
   }
 

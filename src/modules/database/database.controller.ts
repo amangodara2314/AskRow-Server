@@ -10,8 +10,14 @@ import { ValidationError } from "../../errors/validation.error.js";
 import { GetDatabasesQuery } from "../../types/database.type.js";
 
 const createDatabase = async (
-  req: Request<{}, SuccessResponse<DatabaseDocument>, CreateDatabaseBody>,
-  res: Response<SuccessResponse<DatabaseDocument>>,
+  req: Request<
+    {},
+    SuccessResponse<Omit<DatabaseDocument, "encryptedConfig" | "userId">>,
+    CreateDatabaseBody
+  >,
+  res: Response<
+    SuccessResponse<Omit<DatabaseDocument, "encryptedConfig" | "userId">>
+  >,
 ) => {
   const data = req.body;
   if (!req.user) {
@@ -24,8 +30,15 @@ const createDatabase = async (
 };
 
 const getDatabases = async (
-  req: Request<{}, SuccessResponse<DatabaseDocument[]>, {}, GetDatabasesQuery>,
-  res: Response<SuccessResponse<DatabaseDocument[]>>,
+  req: Request<
+    {},
+    SuccessResponse<Omit<DatabaseDocument, "encryptedConfig" | "userId">[]>,
+    {},
+    GetDatabasesQuery
+  >,
+  res: Response<
+    SuccessResponse<Omit<DatabaseDocument, "encryptedConfig" | "userId">[]>
+  >,
 ) => {
   if (!req.user) {
     throw new ValidationError("User missing in request object");

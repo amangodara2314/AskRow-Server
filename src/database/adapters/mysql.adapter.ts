@@ -24,6 +24,7 @@ export class MySQLAdapter implements DatabaseAdapter {
   private readonly config: PoolOptions;
 
   constructor(config: MySQLConfig) {
+    const ssl = config.ssl ? "true" : "false";
     this.config = {
       host: config.host,
       port: config.port ?? 3306,
@@ -33,7 +34,7 @@ export class MySQLAdapter implements DatabaseAdapter {
       waitForConnections: true,
       connectionLimit: USER_DB_POOL_SIZE,
       queueLimit: 0,
-      ...(config.ssl && { ssl: { rejectUnauthorized: true } }),
+      ssl,
     };
   }
 

@@ -7,14 +7,39 @@ import type {
   DatabaseFilters,
   GetDatabasesQuery,
 } from "../../types/index.js";
-import type { DatabaseDocument } from "../../models/database.model.js";
+import {
+  DATABASE_PROVIDERS,
+  type DatabaseDocument,
+} from "../../models/database.model.js";
 import { NotFoundError } from "../../errors/not-found.error.js";
+import { createAdapter } from "../../database/adapters/helper.adapter.js";
+import { ConflictError } from "../../errors/conflict.error.js";
 
 async function createDatabase(
   data: CreateDatabaseBody & { userId: DocId },
-): Promise<DatabaseDocument> {
+): Promise<Omit<DatabaseDocument, "encryptedConfig" | "userId">> {
   const { name, provider, userId, ...configuration } = data;
   const configJson = JSON.stringify(configuration);
+
+  if (!DATABASE_PROVIDERS.includes(provider)) {
+    throw new ConflictError(`Unsupported database provider: ${provider}`);
+  }
+
+  const adapter = await createAdapter({
+    provider,
+    config: configuration,
+  });
+
+  try {
+    await adapter.connect();
+  } catch (err) {
+    console.log(err);
+    throw new ConflictError(
+      `Unable to connect to the database with the provided configuration.`,
+    );
+  } finally {
+    await adapter.disconnect();
+  }
 
   const encryptedData = encrypt(configJson);
 
@@ -55,7 +80,7 @@ async function getDatabaseById(id: DocId) {
   if (!database) {
     throw new NotFoundError("database");
   }
-  const { encryptedConfig, ...rest } = database;
+  const { encryptedConfig, userId, __v, ...rest } = database;
   return rest;
 }
 
