@@ -1,5 +1,5 @@
-import { createAdapter, loadDatabase } from "./adapters/helper.adapter";
-import { ConnectionRegistry } from "./connectionRegistery";
+import { createAdapter, loadDatabase } from "./adapters/helper.adapter.js";
+import { ConnectionRegistry } from "./connection-registry.js";
 
 export const userDatabaseConnections = new ConnectionRegistry(
   loadDatabase,
