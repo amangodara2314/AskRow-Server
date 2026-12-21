@@ -1,11 +1,13 @@
-import pool from "../../config/pg.config.js";
+import { userDatabaseConnections } from "../../database/user-database-connections.js";
 import { GraphState } from "../state.js";
 
 const executeQuery = async (state: GraphState) => {
   try {
     const { sql } = state;
 
-    const result = await pool.query(sql);
+    const adapter = await userDatabaseConnections.get(state.databaseId);
+
+    const result = await adapter.query(sql);
 
     return {
       result: JSON.stringify(result.rows),
