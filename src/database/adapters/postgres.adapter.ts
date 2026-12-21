@@ -54,7 +54,10 @@ export class PostgresAdapter implements DatabaseAdapter {
     return this.connectPromise;
   }
 
-  async query(sql: string): Promise<unknown> {
+  async query<T>(
+    sql: string,
+    values: any | any[] | { [param: string]: any },
+  ): Promise<{ rows: T[]; rowCount: number }> {
     if (!this.pool) {
       await this.connect();
     }
@@ -62,7 +65,7 @@ export class PostgresAdapter implements DatabaseAdapter {
     try {
       await client.query("BEGIN TRANSACTION READ ONLY");
 
-      const result = await client.query(sql);
+      const result = await client.query(sql, values);
 
       await client.query("COMMIT");
 

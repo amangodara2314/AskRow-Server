@@ -1,5 +1,8 @@
 export interface DatabaseAdapter {
   connect(): Promise<void>;
-  query(sql: string): Promise<unknown>;
+  query<T>(
+    sql: string,
+    values?: any | any[] | { [param: string]: any },
+  ): Promise<{ rows: T[]; rowCount: number }>;
   disconnect(): Promise<void>;
 }

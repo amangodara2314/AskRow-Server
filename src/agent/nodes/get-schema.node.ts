@@ -1,6 +1,21 @@
-import pool from "../../config/pg.config.js";
+import { userDatabaseConnections } from "../../database/user-database-connections.js";
 import type { TableSchema } from "../../types/index.js";
 import { GraphState } from "../state.js";
+
+type ColumnRow = {
+  schema: string;
+  table: string;
+  column: string;
+  type: string;
+  nullable: boolean;
+  comment: string | null;
+};
+
+type ConstraintRow = {
+  schema: string;
+  table: string;
+  def: string;
+};
 
 const COLUMNS_SQL = `
   SELECT n.nspname AS schema, c.relname AS table, a.attname AS column,
@@ -43,9 +58,11 @@ const toPromptText = (t: TableSchema) => {
 export const getSchema = async (state: GraphState) => {
   const { selectedTables } = state;
 
+  const adapter = await userDatabaseConnections.get(state.databaseId);
+
   const [columnRes, constraintRes] = await Promise.all([
-    pool.query(COLUMNS_SQL, [selectedTables]),
-    pool.query(CONSTRAINTS_SQL, [selectedTables]),
+    adapter.query<ColumnRow>(COLUMNS_SQL, [selectedTables]),
+    adapter.query<ConstraintRow>(CONSTRAINTS_SQL, [selectedTables]),
   ]);
 
   const tables = new Map<string, TableSchema>();

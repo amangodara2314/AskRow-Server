@@ -51,7 +51,10 @@ export class MySQLAdapter implements DatabaseAdapter {
     }
   }
 
-  public async query(sql: string): Promise<unknown> {
+  public async query<T>(
+    sql: string,
+    values: any | any[] | { [param: string]: any },
+  ): Promise<{ rows: T[]; rowCount: number }> {
     if (!this.pool) {
       throw new Error(
         "MySQL connection pool is not initialized. Call connect() first.",
@@ -60,6 +63,7 @@ export class MySQLAdapter implements DatabaseAdapter {
 
     const [result] = await this.pool.execute<RowDataPacket[] | ResultSetHeader>(
       sql,
+      values,
     );
 
     if (Array.isArray(result)) {
