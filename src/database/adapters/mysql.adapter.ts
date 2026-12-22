@@ -68,7 +68,7 @@ export class MySQLAdapter implements DatabaseAdapter {
 
     if (Array.isArray(result)) {
       return {
-        rows: result,
+        rows: result as unknown as T[],
         rowCount: result.length,
       };
     }
