@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import mongoose, { InferSchemaType } from "mongoose";
 
 const ROLE = ["ASSISTANT", "USER"];
 
@@ -22,3 +22,11 @@ const messageSchema = new mongoose.Schema({
     required: false,
   },
 });
+
+messageSchema.index({ conversation: 1, createdAt: -1 });
+
+const Message = mongoose.model("Message", messageSchema);
+
+export type MessageDocument = InferSchemaType<typeof messageSchema>;
+
+export default Message;
