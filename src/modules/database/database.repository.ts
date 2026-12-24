@@ -12,6 +12,7 @@ const createDatabase = async (data: DatabaseDocument) => {
 };
 
 const findDatabaseById = async (id: DocId, select: string[] = [""]) => {
+  console.log("findDatabaseById", id, select);
   return await Database.findById(id).select(select.join(" ")).lean();
 };
 

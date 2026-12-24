@@ -37,6 +37,7 @@ services:
     restart: unless-stopped
     depends_on:
       - app-redis
+      - backend
 
   app-db:
     image: mongo:latest

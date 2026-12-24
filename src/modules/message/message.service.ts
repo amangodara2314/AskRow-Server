@@ -5,6 +5,7 @@ import messageRepository from "./message.repository.js";
 import { NotFoundError } from "../../errors/not-found.error.js";
 import conversationRepository from "../conversation/conversation.repository.js";
 import { Types } from "mongoose";
+import databaseRepository from "../database/database.repository.js";
 
 type Message = {
   conversation?: MessageDocument["conversation"];
@@ -15,6 +16,7 @@ type Message = {
 
 async function message(data: Message) {
   const { content, conversation, databaseId, userId } = data;
+
   let dbConversation;
   if (conversation) {
     dbConversation =
@@ -23,6 +25,10 @@ async function message(data: Message) {
       throw new NotFoundError("Conversation");
     }
   } else {
+    const db = await databaseRepository.findDatabaseById(databaseId, ["_id"]);
+    if (!db) {
+      throw new NotFoundError("Database");
+    }
     dbConversation = await conversationRepository.createConversation({
       userId: new Types.ObjectId(userId),
       databaseId: new Types.ObjectId(databaseId),
