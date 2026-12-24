@@ -4,4 +4,8 @@ async function createMessage(data: MessageDocument) {
   return await Message.create(data);
 }
 
-export default { createMessage };
+async function getMessageById(id: string) {
+  return await Message.findById(id);
+}
+
+export default { createMessage, getMessageById };

@@ -1,6 +1,6 @@
 import mongoose, { InferSchemaType } from "mongoose";
 
-const ROLE = ["ASSISTANT", "USER"];
+const ROLE = ["ASSISTANT", "USER"] as const;
 
 const messageSchema = new mongoose.Schema({
   content: {
@@ -9,12 +9,14 @@ const messageSchema = new mongoose.Schema({
     required: true,
   },
   role: {
+    type: String,
     enum: ROLE,
     required: true,
   },
   conversation: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "Conversation",
+    required: true,
   },
   createdAt: {
     type: Date,

@@ -48,6 +48,10 @@ conversationSchema.pre(
   preventDatabaseIdUpdate,
 );
 
+export type ConversationDocument = mongoose.InferSchemaType<
+  typeof conversationSchema
+>;
+
 const Conversation = mongoose.model("Conversation", conversationSchema);
 
 export default Conversation;

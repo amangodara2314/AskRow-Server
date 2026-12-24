@@ -65,17 +65,4 @@ const graph = new StateGraph(State)
   .addEdge("giveUp", END)
   .compile();
 
-const result = await graph.invoke({
-  messages: [
-    new HumanMessage(
-      "Hello! Provide me with a list of students and their admission information?",
-    ),
-  ],
-  databaseId: "6b2bda535ccd14ee9eb62514",
-  retryCount: 0,
-});
-
-console.log(result.messages.map((m) => m.text).join("\n\n"));
-console.log("Retry count :", result.retryCount);
-
 export default graph;
