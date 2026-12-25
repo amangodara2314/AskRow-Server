@@ -31,7 +31,9 @@ export class ConnectionRegistry<R> {
     let pendingEntry = this.pending.get(id);
 
     if (!pendingEntry) {
-      pendingEntry = this.build(id).finally(() => this.pending.delete(id));
+      pendingEntry = this.build(id).finally(() => {
+        this.pending.delete(id);
+      });
       this.pending.set(id, pendingEntry);
     }
 

@@ -6,11 +6,12 @@ import { say } from "../../utils/agent.utils.js";
 import { selectTablesPrompt } from "../prompts/index.js";
 
 export const selectTables = async (state: GraphState) => {
-  const { tables } = state;
+  const tables = state.tables ?? [];
   if (tables.length === 0) {
-    return say(
-      "I couldn't find any tables this connection is allowed to read.",
-    );
+    return {
+      ...say("I couldn't find any tables this connection is allowed to read."),
+      selectedTables: [],
+    };
   }
 
   if (tables.length <= workflowConfig.selectAllThreshold) {
@@ -35,9 +36,12 @@ export const selectTables = async (state: GraphState) => {
     .slice(0, workflowConfig.selectAllThreshold);
 
   if (selected.length === 0) {
-    return say(
-      "I couldn't find any relevant tables from the list of available tables.",
-    );
+    return {
+      ...say(
+        "I couldn't find any relevant tables from the list of available tables.",
+      ),
+      selectedTables: [],
+    };
   }
 
   return {

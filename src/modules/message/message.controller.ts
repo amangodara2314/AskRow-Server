@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
-import messageService from "./message.service";
-import { successResponse } from "../../utils/response-helpers";
-import { ValidationError } from "../../errors/validation.error";
+import messageService from "./message.service.js";
+import { successResponse } from "../../utils/response-helpers.js";
+import { ValidationError } from "../../errors/validation.error.js";
 
 const message = async (req: Request, res: Response) => {
   if (!req.user) {

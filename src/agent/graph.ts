@@ -30,7 +30,7 @@ const afterClassification = (state: GraphState) =>
   state.intent === "DATABASE_QUERY" ? "getTables" : END;
 
 const afterSelectTables = (state: GraphState) =>
-  state.selectedTables.length > 0 ? "getSchema" : END;
+  state.selectedTables?.length ? "getSchema" : END;
 
 const graph = new StateGraph(State)
   .addNode("classifyIntent", classifyIntent)

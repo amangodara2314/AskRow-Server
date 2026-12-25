@@ -41,13 +41,18 @@ async function message(data: Message) {
     role: "USER",
   });
 
-  return await graph.invoke(
+  const result = await graph.invoke(
     {
       messages: [new HumanMessage(content)],
       databaseId: dbConversation.databaseId.toString(),
     },
     { configurable: { thread_id: dbConversation._id.toString() } },
   );
+  return {
+    sql: result.sql,
+    message: result.messages[result.messages.length - 1],
+    conversationId: dbConversation._id.toString(),
+  };
 }
 
 export default { message };
