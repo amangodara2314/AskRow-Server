@@ -12,14 +12,58 @@ const message = async (req: Request, res: Response) => {
 
   const { content, conversation, databaseId } = req.body;
 
-  const result = await messageService.message({
+  const { stream, conversationId } = await messageService.message({
     content,
     conversation,
     databaseId,
     userId,
   });
 
-  return successResponse(res, 201, result, "Success");
+  res.setHeader("Content-Type", "text/event-stream");
+  res.setHeader("Cache-Control", "no-cache, no-transform");
+  res.setHeader("Connection", "keep-alive");
+
+  res.flushHeaders?.();
+
+  let sql = "";
+  let response = "";
+
+  for await (const [mode, chunk] of stream) {
+    if (mode === "updates") {
+      if (chunk.generateSql?.sql) {
+        sql = chunk.generateSql.sql;
+      }
+    }
+    if (mode === "messages") {
+      const [messageChunk, metadata] = chunk;
+
+      if (
+        ["classifyIntent", "answer", "giveUp"].includes(metadata.langgraph_node)
+      ) {
+        const token =
+          typeof messageChunk.content === "string" ? messageChunk.content : "";
+
+        if (!token) continue;
+
+        response += token;
+
+        res.write(
+          `event: token\ndata: ${JSON.stringify({
+            content: token,
+          })}\n\n`,
+        );
+      }
+    }
+  }
+
+  // todo save assistant message in database
+
+  res.write(
+    `event: done\ndata: ${JSON.stringify({
+      conversationId,
+      sql,
+    })}\n\n`,
+  );
 };
 
 export default { message };
