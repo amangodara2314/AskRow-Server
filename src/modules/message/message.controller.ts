@@ -2,6 +2,8 @@ import { Request, Response } from "express";
 import messageService from "./message.service.js";
 import { successResponse } from "../../utils/response-helpers.js";
 import { ValidationError } from "../../errors/validation.error.js";
+import messageRepository from "./message.repository.js";
+import { Types } from "mongoose";
 
 const message = async (req: Request, res: Response) => {
   if (!req.user) {
@@ -56,12 +58,18 @@ const message = async (req: Request, res: Response) => {
     }
   }
 
-  // todo save assistant message in database
+  const message = await messageRepository.createMessage({
+    content: response,
+    role: "ASSISTANT",
+    sql,
+    conversation: new Types.ObjectId(conversationId),
+  });
 
   res.write(
     `event: done\ndata: ${JSON.stringify({
       conversationId,
       sql,
+      message,
     })}\n\n`,
   );
 };

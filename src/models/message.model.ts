@@ -18,6 +18,10 @@ const messageSchema = new mongoose.Schema({
     ref: "Conversation",
     required: true,
   },
+  sql: {
+    type: String,
+    required: false,
+  },
   createdAt: {
     type: Date,
     default: Date.now,
