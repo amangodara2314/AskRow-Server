@@ -65,7 +65,7 @@ const message = async (req: Request, res: Response) => {
     conversation: new Types.ObjectId(conversationId),
   });
 
-  res.write(
+  res.end(
     `event: done\ndata: ${JSON.stringify({
       conversationId,
       sql,
