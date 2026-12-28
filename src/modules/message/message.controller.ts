@@ -1,22 +1,29 @@
 import { Request, Response } from "express";
 import messageService from "./message.service.js";
-import { successResponse } from "../../utils/response-helpers.js";
 import { ValidationError } from "../../errors/validation.error.js";
 import messageRepository from "./message.repository.js";
 import { Types } from "mongoose";
+import { CreateMessageRequestBody } from "./message.validation.js";
+import type { MessageStreamEvent } from "../../types/index.js";
 
-const message = async (req: Request, res: Response) => {
+const formatSSE = (payload: MessageStreamEvent): string => {
+  return `event: ${payload.event}\ndata: ${JSON.stringify(payload.data)}\n\n`;
+};
+
+const message = async (
+  req: Request<{}, {}, CreateMessageRequestBody>,
+  res: Response,
+) => {
   if (!req.user) {
     throw new ValidationError("User missing in request object");
   }
 
-  const userId = req.user?.userId;
-
+  const userId = req.user.userId;
   const { content, conversation, databaseId } = req.body;
 
   const { stream, conversationId } = await messageService.message({
     content,
-    conversation,
+    conversation: conversation ? new Types.ObjectId(conversation) : undefined,
     databaseId,
     userId,
   });
@@ -24,41 +31,37 @@ const message = async (req: Request, res: Response) => {
   res.setHeader("Content-Type", "text/event-stream");
   res.setHeader("Cache-Control", "no-cache, no-transform");
   res.setHeader("Connection", "keep-alive");
-
   res.flushHeaders?.();
 
   let sql = "";
   let response = "";
 
   for await (const [mode, chunk] of stream) {
-    if (mode === "updates") {
-      if (chunk.generateSql?.sql) {
-        sql = chunk.generateSql.sql;
-      }
+    if (mode === "updates" && chunk.generateSql?.sql) {
+      sql = chunk.generateSql.sql;
     }
+
     if (mode === "messages") {
       const [messageChunk, metadata] = chunk;
-
       if (
         ["classifyIntent", "answer", "giveUp"].includes(metadata.langgraph_node)
       ) {
         const token =
           typeof messageChunk.content === "string" ? messageChunk.content : "";
-
         if (!token) continue;
 
         response += token;
-
         res.write(
-          `event: token\ndata: ${JSON.stringify({
-            content: token,
-          })}\n\n`,
+          formatSSE({
+            event: "token",
+            data: { content: token },
+          }),
         );
       }
     }
   }
 
-  const message = await messageRepository.createMessage({
+  const savedMessage = await messageRepository.createMessage({
     content: response,
     role: "ASSISTANT",
     sql,
@@ -66,11 +69,14 @@ const message = async (req: Request, res: Response) => {
   });
 
   res.end(
-    `event: done\ndata: ${JSON.stringify({
-      conversationId,
-      sql,
-      message,
-    })}\n\n`,
+    formatSSE({
+      event: "done",
+      data: {
+        conversationId,
+        sql,
+        message: savedMessage,
+      },
+    }),
   );
 };
 

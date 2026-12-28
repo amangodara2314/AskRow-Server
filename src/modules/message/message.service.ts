@@ -11,7 +11,7 @@ type Message = {
   conversation?: MessageDocument["conversation"];
   content: MessageDocument["content"];
   userId: string;
-  databaseId: string;
+  databaseId?: string;
 };
 
 async function message(data: Message) {
@@ -24,7 +24,7 @@ async function message(data: Message) {
     if (!dbConversation) {
       throw new NotFoundError("Conversation");
     }
-  } else {
+  } else if (databaseId) {
     const db = await databaseRepository.findDatabaseById(databaseId, ["_id"]);
     if (!db) {
       throw new NotFoundError("Database");
@@ -33,6 +33,8 @@ async function message(data: Message) {
       userId: new Types.ObjectId(userId),
       databaseId: new Types.ObjectId(databaseId),
     });
+  } else {
+    throw new NotFoundError("Conversation or Database");
   }
 
   await messageRepository.createMessage({

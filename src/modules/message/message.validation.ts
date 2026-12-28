@@ -18,3 +18,5 @@ const createMessageBody = z.object({
 export const createMessage = z.object({
   body: createMessageBody,
 });
+
+export type CreateMessageRequestBody = z.infer<typeof createMessageBody>;
