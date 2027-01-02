@@ -138,6 +138,29 @@ async function verifyOtp({
   return await createSession({ userId: user._id, ipHash, userAgent });
 }
 
+async function resendOtp(email: string) {
+  const user = await authRepository.findUserByEmail(email);
+
+  if (!user) {
+    throw new NotFoundError("Invalid Email");
+  }
+
+  if (user.isVerified) {
+    throw new ConflictError("Email already verified. Try logging in");
+  }
+
+  const { otp } = await otpService.issueOtp(user.email);
+
+  await enqueueEmailJob({
+    jobType: "email-verification",
+    to: user.email,
+    name: user.name,
+    otp,
+  });
+
+  return "Verification otp has been sent to your mail. Please check your inbox";
+}
+
 async function getUser(userId: DocId) {
   const user = await authRepository.findUserById(userId, ["-__v"]);
 
@@ -169,6 +192,7 @@ export default {
   register,
   login,
   verifyOtp,
+  resendOtp,
   getUser,
   logout,
 };

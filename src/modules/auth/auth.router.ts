@@ -4,6 +4,7 @@ import { validate } from "../../middlewares/validate.middleware.js";
 import {
   loginUserRequest,
   registerUserRequest,
+  resendOtpRequest,
   verifyOtpRequest,
 } from "./auth.validation.js";
 import authenticate from "../../middlewares/authenticate.middleware.js";
@@ -17,6 +18,12 @@ authRouter.post(
 );
 
 authRouter.post("/login", validate(loginUserRequest), authController.loginUser);
+
+authRouter.post(
+  "/resend-otp",
+  validate(resendOtpRequest),
+  authController.resendOtp,
+);
 
 authRouter.post(
   "/verify-email",

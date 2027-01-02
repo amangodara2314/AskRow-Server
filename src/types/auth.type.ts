@@ -17,6 +17,7 @@ export type SuccessfulLoginResponse = {
   accessToken: string;
   sessionId: string;
   message: string;
+  expiresIn: string;
 } & GetMeResponse;
 
 export type LoginUserResponse = RegisterUserResponse | SuccessfulLoginResponse;

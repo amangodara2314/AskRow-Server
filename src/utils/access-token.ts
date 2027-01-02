@@ -2,7 +2,7 @@ import jwt from "jsonwebtoken";
 import authConfig from "../config/auth.config.js";
 
 const secret = process.env.ACCESS_TOKEN_SECRET || "";
-const expiresIn = authConfig.ACCESS_TOKEN_EXPIRY;
+const expiresIn = authConfig.ACCESS_TOKEN_EXPIRY || "15m";
 
 if (!secret) {
   throw new Error("ACCESS_TOKEN_SECRET is missing");
