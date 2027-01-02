@@ -6,15 +6,17 @@ export type RegisterUserResponse = {
   message: string;
 };
 
-export type SuccessfulLoginResponse = {
-  accessToken: string;
-  refreshToken: string;
-  sessionId: string;
-  message: string;
-};
-
-export type LoginUserResponse = RegisterUserResponse | SuccessfulLoginResponse;
-
-export type GetMeResponse = Pick<UserDocument, "email" | "name"> & {
+export type GetMeResponse = Pick<
+  UserDocument,
+  "email" | "name" | "isVerified"
+> & {
   _id: DocId;
 };
+
+export type SuccessfulLoginResponse = {
+  accessToken: string;
+  sessionId: string;
+  message: string;
+} & GetMeResponse;
+
+export type LoginUserResponse = RegisterUserResponse | SuccessfulLoginResponse;

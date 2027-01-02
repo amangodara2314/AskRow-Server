@@ -36,8 +36,8 @@ services:
     command: ["npm", "run", "worker:dev"]
     restart: unless-stopped
     depends_on:
-      - app-redis
       - backend
+      - app-redis
 
   app-db:
     image: mongo:latest

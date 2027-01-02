@@ -5,6 +5,6 @@ export class ForbiddenError extends AppError {
     message = "You are not allowed to perform this action",
     details?: ErrorDetails,
   ) {
-    super(message, 403, { code: "UNAUTHORIZED", ...details });
+    super(message, 403, { code: "FORBIDDEN", ...details });
   }
 }

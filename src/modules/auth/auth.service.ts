@@ -70,7 +70,7 @@ async function login({
 }) {
   const { email, password } = data;
 
-  const user = await authRepository.findUserByEmail(email, ["+password"]);
+  const user = await authRepository.findUserByEmail(email, ["+password -__v"]);
 
   if (!user) {
     throw new NotFoundError("Invalid email or password");
@@ -103,7 +103,7 @@ async function login({
     userAgent,
   });
 
-  return { ...result, message: "Login successful" };
+  return { ...result, ...user, message: "Login successful" };
 }
 
 async function verifyOtp({
@@ -139,10 +139,7 @@ async function verifyOtp({
 }
 
 async function getUser(userId: DocId) {
-  const user = await authRepository.findUserById(userId, [
-    "-__v",
-    "-isVerified",
-  ]);
+  const user = await authRepository.findUserById(userId, ["-__v"]);
 
   if (!user) throw new UnauthorizedError("User not found. Please login again");
 

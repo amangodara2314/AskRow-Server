@@ -19,9 +19,9 @@ authRouter.post(
 authRouter.post("/login", validate(loginUserRequest), authController.loginUser);
 
 authRouter.post(
-  "/verify-otp",
+  "/verify-email",
   validate(verifyOtpRequest),
-  authController.verifyOtp,
+  authController.verifyEmail,
 );
 
 authRouter.post("/rotate-tokens", authController.rotateTokens);

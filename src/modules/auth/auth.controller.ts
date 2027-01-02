@@ -64,18 +64,14 @@ const loginUser = async (
   return successResponse(res, 200, result, message);
 };
 
-const verifyOtp = async (
+const verifyEmail = async (
   req: Request<
     {},
-    SuccessResponse<
-      Pick<SuccessfulLoginResponse, "accessToken" | "refreshToken">
-    >,
+    SuccessResponse<Pick<SuccessfulLoginResponse, "accessToken" | "sessionId">>,
     VerifyOtpRequestBody
   >,
   res: Response<
-    SuccessResponse<
-      Pick<SuccessfulLoginResponse, "accessToken" | "refreshToken">
-    >
+    SuccessResponse<Pick<SuccessfulLoginResponse, "accessToken" | "sessionId">>
   >,
 ) => {
   const ipHash = req.ip;
@@ -94,7 +90,7 @@ const verifyOtp = async (
     res,
     200,
     { accessToken, sessionId },
-    "Otp verified successfully",
+    "Email verified successfully",
   );
 };
 
@@ -146,7 +142,7 @@ const logout = async (req: Request, res: Response<SuccessResponse<null>>) => {
 export default {
   registerUser,
   loginUser,
-  verifyOtp,
+  verifyEmail,
   rotateTokens,
   getMe,
   logout,
